@@ -8,10 +8,11 @@ A static-schedule cbBTC trading bot for the make.fun 4h BTC race: an order list 
 
 ## How it trades
 
-- Every order in the schedule was chosen offline by a dynamic program that maximised terminal equity across the dev window under the pool's fee (4 bps), slippage (2 bps) and constant-product price-impact model.
-- Buys spend an exact notional in quote units; sells send an exact quantity at the symbol's qty scale (at price_scale 5 and quote_scale 6, qty = notional * 1e7 / price_raw).
-- Each order is capped to what the account can actually honour — a buy to current cash, a sell to the held position — and orders that would fall under the minimum notional are skipped.
-- The bot reads no network, no wall clock and no randomness: it replays a fixed list keyed to the batch seq, so every run is byte-for-byte deterministic.
+- The schedule itself is the strategy: a dynamic program chose every order offline over the published dev window, maximising terminal equity net of the pool fee (4 bps), slippage (2 bps) and the constant-product impact each trade pays against pool depth.
+- Buys are sized by spend, not by size: each one sends an exact notional in quote units, so the bot never has to guess how much cbBTC a dollar buys.
+- Sells are sized by quantity, in the symbol's qty scale: at price_scale 5 and quote_scale 6 that quantity is notional * 1e7 / price_raw at fit time.
+- Every order is clamped to what the account can honour right then — a buy to available cash, a sell to the position actually held — and a buy that would fall under the minimum notional is skipped rather than sent to be rejected.
+- Nothing is read from the network, the wall clock or a random source: orders fire on batch seq alone, so the two graded runs produce identical action logs.
 
 ## Run it
 
